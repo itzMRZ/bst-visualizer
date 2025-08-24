@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BST Visualizer with Java Code Execution</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Monaco', monospace;
+            background: #0a0a0a;
+            color: #ffffff;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #3b82f6, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #a1a1aa;
+            font-size: 1.1rem;
+        }
+
+        .controls {
+            background: #111111;
+            border: 1px solid #2a2a2a;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-label {
+            font-size: 0.9rem;
+            color: #a1a1aa;
+            font-weight: 500;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 14px;
+            min-width: 0;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+        }
+
+        button {
+            padding: 12px 16px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            background: #2a2a2a;
+            border-color: #404040;
+        }
+
+        button.primary {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+
+        button.primary:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+        button.success {
+            background: #10b981;
+            border-color: #10b981;
+        }
+
+        button.success:hover {
+            background: #059669;
+            border-color: #059669;
+        }
+
+        .status {
+            background: #111111;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            margin-bottom: 24px;
+            font-weight: 500;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 500px;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .tree-container {
+            background: #111111;
+            border: 1px solid #2a2a2a;
+            border-radius: 16px;
+            padding: 32px;
+            position: relative;
+        }
+
+        .tree-svg {
+            width: 100%;
+            height: 500px;
+            display: block;
+        }
+
+        .empty-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #71717a;
+            font-size: 18px;
+        }
+
+        /* Code Visualization Panel */
+        .code-panel {
+            background: #111111;
+            border: 1px solid #2a2a2a;
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 800px;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .code-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .algorithm-selector {
+            display: flex;
+            gap: 8px;
+        }
+
+        .algo-btn {
+            padding: 6px 12px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: #a1a1aa;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .algo-btn.active {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: #ffffff;
+        }
+
+        .code-display {
+            background: #0d0d0d;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            overflow-y: auto;
+            flex: 1;
+            position: relative;
+        }
+
+        .code-line {
+            display: flex;
+            padding: 2px 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .line-number {
+            width: 30px;
+            color: #404040;
+            text-align: right;
+            padding-right: 12px;
+            user-select: none;
+        }
+
+        .code-content {
+            flex: 1;
+            white-space: pre;
+        }
+
+        /* Syntax highlighting for Java */
+        .keyword {
+            color: #c678dd;
+        }
+
+        .type {
+            color: #e06c75;
+        }
+
+        .function {
+            color: #61afef;
+        }
+
+        .variable {
+            color: #e5c07b;
+        }
+
+        .number {
+            color: #d19a66;
+        }
+
+        .string {
+            color: #98c379;
+        }
+
+        .comment {
+            color: #5c6370;
+            font-style: italic;
+        }
+
+        .operator {
+            color: #56b6c2;
+        }
+
+        /* Code execution highlighting */
+        .code-line.executing {
+            background: rgba(245, 158, 11, 0.2);
+            border-left: 3px solid #f59e0b;
+            padding-left: 8px;
+            margin-left: -11px;
+        }
+
+        .code-line.executed {
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .code-line.will-execute {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Variables Display */
+        .variables-panel {
+            background: #0d0d0d;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .variables-title {
+            font-size: 0.9rem;
+            color: #a1a1aa;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .variable-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 8px;
+            margin: 4px 0;
+            background: #1a1a1a;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .var-name {
+            color: #e5c07b;
+        }
+
+        .var-value {
+            color: #98c379;
+        }
+
+        /* Call Stack */
+        .call-stack {
+            background: #0d0d0d;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .stack-title {
+            font-size: 0.9rem;
+            color: #a1a1aa;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stack-frame {
+            padding: 6px 8px;
+            margin: 4px 0;
+            background: #1a1a1a;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            border-left: 2px solid #3b82f6;
+            transition: all 0.2s ease;
+        }
+
+        .stack-frame.active {
+            background: rgba(59, 130, 246, 0.1);
+            border-left-color: #f59e0b;
+        }
+
+        /* Node Styles */
+        .node-circle {
+            fill: #27272a;
+            stroke: #404040;
+            stroke-width: 2;
+            transition: all 0.3s ease;
+        }
+
+        .node-text {
+            fill: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            text-anchor: middle;
+            dominant-baseline: central;
+        }
+
+        /* Edge Styles */
+        .edge {
+            stroke: #404040;
+            stroke-width: 2;
+            transition: all 0.3s ease;
+        }
+
+        /* Animation States */
+        .node-visiting {
+            fill: #f59e0b !important;
+            stroke: #fbbf24 !important;
+            stroke-width: 3 !important;
+            animation: pulse 1s ease-in-out;
+        }
+
+        .node-found {
+            fill: #10b981 !important;
+            stroke: #34d399 !important;
+            stroke-width: 3 !important;
+        }
+
+        .edge-path {
+            stroke: #f59e0b !important;
+            stroke-width: 3 !important;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .info-card {
+            background: #111111;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .info-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: #ffffff;
+        }
+
+        .path-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .step {
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            font-size: 14px;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .step.active {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: #f59e0b;
+            border-left-color: #f59e0b;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 16px;
+            background: #1a1a1a;
+            border-radius: 8px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #3b82f6;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 4px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #a1a1aa;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid;
+        }
+
+        .dot-normal { background: #27272a; border-color: #404040; }
+        .dot-visiting { background: #f59e0b; border-color: #fbbf24; }
+        .dot-found { background: #10b981; border-color: #34d399; }
+        .dot-path { background: transparent; border-color: #f59e0b; }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .code-panel {
+                max-height: 600px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tree-svg {
+                height: 400px;
+            }
+            
+            .legend {
+                flex-direction: column;
+                align-items: center;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">BST Visualizer with Java Code Execution</h1>
+            <p class="subtitle">Watch Java code execute step-by-step as values navigate through binary search trees</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label class="control-label">Quick Start</label>
+                <button class="primary" onclick="buildSampleTree()">Build Sample Tree</button>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Insert Value</label>
+                <div class="input-row">
+                    <input type="number" id="insertInput" placeholder="1-99" min="1" max="99">
+                    <button class="success" onclick="insertValue()">Insert</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Search Path</label>
+                <div class="input-row">
+                    <input type="number" id="searchInput" placeholder="Find..." min="1" max="99">
+                    <button onclick="searchValue()">Search</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Reset</label>
+                <button onclick="clearTree()">Clear Tree</button>
+            </div>
+        </div>
+
+        <div class="status" id="status">
+            Ready to explore! Build a sample tree to start visualizing BST operations.
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-dot dot-normal"></div>
+                <span>Normal Node</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot dot-visiting"></div>
+                <span>Comparing</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot dot-found"></div>
+                <span>Found/Inserted</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot dot-path"></div>
+                <span>Active Path</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="tree-container">
+                <svg class="tree-svg" id="treeSvg" viewBox="0 0 800 500"></svg>
+                <div class="empty-message" id="emptyMessage">
+                    🌳 Your BST will appear here<br>
+                    <small>Click "Build Sample Tree" to get started</small>
+                </div>
+            </div>
+
+            <div class="code-panel">
+                <div class="code-header">
+                    <div class="code-title">📝 Java Code Execution</div>
+                    <div class="algorithm-selector">
+                        <button class="algo-btn active" id="searchBtn" onclick="showSearchCode()">Search</button>
+                        <button class="algo-btn" id="insertBtn" onclick="showInsertCode()">Insert</button>
+                    </div>
+                </div>
+
+                <div class="code-display" id="codeDisplay">
+                    <!-- Java code will be displayed here -->
+                </div>
+
+                <div class="variables-panel">
+                    <div class="variables-title">📊 Current Variables</div>
+                    <div id="variablesDisplay">
+                        <div class="variable-item">
+                            <span class="var-name">node</span>
+                            <span class="var-value">null</span>
+                        </div>
+                        <div class="variable-item">
+                            <span class="var-name">value</span>
+                            <span class="var-value">-</span>
+                        </div>
+                        <div class="variable-item">
+                            <span class="var-name">comparison</span>
+                            <span class="var-value">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="call-stack">
+                    <div class="stack-title">📚 Call Stack</div>
+                    <div id="callStackDisplay">
+                        <div class="stack-frame">Waiting for operation...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>🛣️ Navigation Path</h3>
+                <div class="path-steps" id="pathSteps">
+                    <div class="step">No active path</div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>📊 Tree Statistics</h3>
+                <div class="stats-grid">
+                    <div class="stat">
+                        <span class="stat-value" id="nodeCount">0</span>
+                        <span class="stat-label">Nodes</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value" id="maxDepth">0</span>
+                        <span class="stat-label">Depth</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value" id="comparisons">0</span>
+                        <span class="stat-label">Comparisons</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Java code templates
+        const javaSearchCode = `<span class="keyword">public</span> <span class="keyword">boolean</span> <span class="function">search</span>(<span class="type">int</span> <span class="variable">value</span>) {
+    <span class="keyword">return</span> <span class="function">searchNode</span>(<span class="variable">root</span>, <span class="variable">value</span>);
+}
+
+<span class="keyword">private</span> <span class="keyword">boolean</span> <span class="function">searchNode</span>(<span class="type">TreeNode</span> <span class="variable">node</span>, <span class="type">int</span> <span class="variable">value</span>) {
+    <span class="comment">// Base case: reached null node</span>
+    <span class="keyword">if</span> (<span class="variable">node</span> <span class="operator">==</span> <span class="keyword">null</span>) {
+        <span class="keyword">return</span> <span class="keyword">false</span>;
+    }
+    
+    <span class="comment">// Found the value</span>
+    <span class="keyword">if</span> (<span class="variable">node</span>.<span class="variable">data</span> <span class="operator">==</span> <span class="variable">value</span>) {
+        <span class="keyword">return</span> <span class="keyword">true</span>;
+    }
+    
+    <span class="comment">// Recursively search left or right</span>
+    <span class="keyword">if</span> (<span class="variable">value</span> <span class="operator">&lt;</span> <span class="variable">node</span>.<span class="variable">data</span>) {
+        <span class="keyword">return</span> <span class="function">searchNode</span>(<span class="variable">node</span>.<span class="variable">left</span>, <span class="variable">value</span>);
+    } <span class="keyword">else</span> {
+        <span class="keyword">return</span> <span class="function">searchNode</span>(<span class="variable">node</span>.<span class="variable">right</span>, <span class="variable">value</span>);
+    }
+}`;
+
+        const javaInsertCode = `<span class="keyword">public</span> <span class="keyword">void</span> <span class="function">insert</span>(<span class="type">int</span> <span class="variable">value</span>) {
+    <span class="variable">root</span> <span class="operator">=</span> <span class="function">insertNode</span>(<span class="variable">root</span>, <span class="variable">value</span>);
+}
+
+<span class="keyword">private</span> <span class="type">TreeNode</span> <span class="function">insertNode</span>(<span class="type">TreeNode</span> <span class="variable">node</span>, <span class="type">int</span> <span class="variable">value</span>) {
+    <span class="comment">// Base case: found insertion point</span>
+    <span class="keyword">if</span> (<span class="variable">node</span> <span class="operator">==</span> <span class="keyword">null</span>) {
+        <span class="keyword">return</span> <span class="keyword">new</span> <span class="type">TreeNode</span>(<span class="variable">value</span>);
+    }
+    
+    <span class="comment">// Duplicate check</span>
+    <span class="keyword">if</span> (<span class="variable">node</span>.<span class="variable">data</span> <span class="operator">==</span> <span class="variable">value</span>) {
+        <span class="keyword">return</span> <span class="variable">node</span>; <span class="comment">// No duplicates allowed</span>
+    }
+    
+    <span class="comment">// Recursively insert left or right</span>
+    <span class="keyword">if</span> (<span class="variable">value</span> <span class="operator">&lt;</span> <span class="variable">node</span>.<span class="variable">data</span>) {
+        <span class="variable">node</span>.<span class="variable">left</span> <span class="operator">=</span> <span class="function">insertNode</span>(<span class="variable">node</span>.<span class="variable">left</span>, <span class="variable">value</span>);
+    } <span class="keyword">else</span> {
+        <span class="variable">node</span>.<span class="variable">right</span> <span class="operator">=</span> <span class="function">insertNode</span>(<span class="variable">node</span>.<span class="variable">right</span>, <span class="variable">value</span>);
+    }
+    
+    <span class="keyword">return</span> <span class="variable">node</span>;
+}`;
+
+        // Tree Node class
+        class TreeNode {
+            constructor(value) {
+                this.value = value;
+                this.left = null;
+                this.right = null;
+                this.x = 0;
+                this.y = 0;
+            }
+        }
+
+        // BST class
+        class BST {
+            constructor() {
+                this.root = null;
+                this.size = 0;
+            }
+
+            insert(value) {
+                if (this.search(value)) return false;
+                this.root = this.insertNode(this.root, value);
+                this.size++;
+                return true;
+            }
+
+            insertNode(node, value) {
+                if (!node) return new TreeNode(value);
+                
+                if (value < node.value) {
+                    node.left = this.insertNode(node.left, value);
+                } else {
+                    node.right = this.insertNode(node.right, value);
+                }
+                return node;
+            }
+
+            search(value) {
+                return this.searchNode(this.root, value);
+            }
+
+            searchNode(node, value) {
+                if (!node) return false;
+                if (node.value === value) return true;
+                return value < node.value ? 
+                    this.searchNode(node.left, value) : 
+                    this.searchNode(node.right, value);
+            }
+
+            getPath(value) {
+                const path = [];
+                this.findPath(this.root, value, path);
+                return path;
+            }
+
+            findPath(node, value, path) {
+                if (!node) return false;
+                
+                path.push({
+                    node: node,
+                    decision: value === node.value ? `Found ${value}!` :
+                             value < node.value ? `${value} < ${node.value} → Go Left` :
+                             `${value} > ${node.value} → Go Right`,
+                    found: value === node.value
+                });
+
+                if (node.value === value) return true;
+                
+                return value < node.value ? 
+                    this.findPath(node.left, value, path) :
+                    this.findPath(node.right, value, path);
+            }
+
+            calculatePositions() {
+                if (this.root) {
+                    this.setPositions(this.root, 400, 60, 180);
+                }
+            }
+
+            setPositions(node, x, y, spacing) {
+                node.x = x;
+                node.y = y;
+                
+                if (node.left) {
+                    this.setPositions(node.left, x - spacing, y + 80, spacing * 0.7);
+                }
+                if (node.right) {
+                    this.setPositions(node.right, x + spacing, y + 80, spacing * 0.7);
+                }
+            }
+
+            getDepth() {
+                return this.getNodeDepth(this.root);
+            }
+
+            getNodeDepth(node) {
+                if (!node) return 0;
+                return 1 + Math.max(
+                    this.getNodeDepth(node.left),
+                    this.getNodeDepth(node.right)
+                );
+            }
+        }
+
+        // Global variables
+        let bst = new BST();
+        let isAnimating = false;
+        let totalComparisons = 0;
+        let currentAlgorithm = 'search';
+        let callStack = [];
+
+        // Code execution tracking
+        const codeLineMapping = {
+            search: [
+                { line: 1, code: 'public boolean search(int value) {' },
+                { line: 2, code: '    return searchNode(root, value);' },
+                { line: 3, code: '}' },
+                { line: 4, code: '' },
+                { line: 5, code: 'private boolean searchNode(TreeNode node, int value) {' },
+                { line: 6, code: '    // Base case: reached null node' },
+                { line: 7, code: '    if (node == null) {' },
+                { line: 8, code: '        return false;' },
+                { line: 9, code: '    }' },
+                { line: 10, code: '' },
+                { line: 11, code: '    // Found the value' },
+                { line: 12, code: '    if (node.data == value) {' },
+                { line: 13, code: '        return true;' },
+                { line: 14, code: '    }' },
+                { line: 15, code: '' },
+                { line: 16, code: '    // Recursively search left or right' },
+                { line: 17, code: '    if (value < node.data) {' },
+                { line: 18, code: '        return searchNode(node.left, value);' },
+                { line: 19, code: '    } else {' },
+                { line: 20, code: '        return searchNode(node.right, value);' },
+                { line: 21, code: '    }' },
+                { line: 22, code: '}' }
+            ],
+            insert: [
+                { line: 1, code: 'public void insert(int value) {' },
+                { line: 2, code: '    root = insertNode(root, value);' },
+                { line: 3, code: '}' },
+                { line: 4, code: '' },
+                { line: 5, code: 'private TreeNode insertNode(TreeNode node, int value) {' },
+                { line: 6, code: '    // Base case: found insertion point' },
+                { line: 7, code: '    if (node == null) {' },
+                { line: 8, code: '        return new TreeNode(value);' },
+                { line: 9, code: '    }' },
+                { line: 10, code: '' },
+                { line: 11, code: '    // Duplicate check' },
+                { line: 12, code: '    if (node.data == value) {' },
+                { line: 13, code: '        return node; // No duplicates allowed' },
+                { line: 14, code: '    }' },
+                { line: 15, code: '' },
+                { line: 16, code: '    // Recursively insert left or right' },
+                { line: 17, code: '    if (value < node.data) {' },
+                { line: 18, code: '        node.left = insertNode(node.left, value);' },
+                { line: 19, code: '    } else {' },
+                { line: 20, code: '        node.right = insertNode(node.right, value);' },
+                { line: 21, code: '    }' },
+                { line: 22, code: '' },
+                { line: 23, code: '    return node;' },
+                { line: 24, code: '}' }
+            ]
+        };
+
+        // Initialize code display
+        function initializeCodeDisplay() {
+            showSearchCode();
+        }
+
+        function showSearchCode() {
+            currentAlgorithm = 'search';
+            document.getElementById('searchBtn').classList.add('active');
+            document.getElementById('insertBtn').classList.remove('active');
+            displayCode(javaSearchCode);
+        }
+
+        function showInsertCode() {
+            currentAlgorithm = 'insert';
+            document.getElementById('insertBtn').classList.add('active');
+            document.getElementById('searchBtn').classList.remove('active');
+            displayCode(javaInsertCode);
+        }
+
+        function displayCode(code) {
+            const codeDisplay = document.getElementById('codeDisplay');
+            const lines = code.split('\n');
+            let html = '';
+            
+            lines.forEach((line, index) => {
+                html += `<div class="code-line" data-line="${index + 1}">`;
+                html += `<span class="line-number">${index + 1}</span>`;
+                html += `<span class="code-content">${line}</span>`;
+                html += '</div>';
+            });
+            
+            codeDisplay.innerHTML = html;
+        }
+
+        function highlightCodeLine(lineNumber) {
+            // Clear all highlights
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('executing', 'executed', 'will-execute');
+            });
+            
+            // Highlight current line
+            const currentLine = document.querySelector(`.code-line[data-line="${lineNumber}"]`);
+            if (currentLine) {
+                currentLine.classList.add('executing');
+                currentLine.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function updateVariables(node, value, comparison) {
+            const display = document.getElementById('variablesDisplay');
+            let html = '';
+            
+            html += `<div class="variable-item">`;
+            html += `<span class="var-name">node</span>`;
+            html += `<span class="var-value">${node ? `TreeNode(${node.value})` : 'null'}</span>`;
+            html += `</div>`;
+            
+            html += `<div class="variable-item">`;
+            html += `<span class="var-name">value</span>`;
+            html += `<span class="var-value">${value !== undefined ? value : '-'}</span>`;
+            html += `</div>`;
+            
+            html += `<div class="variable-item">`;
+            html += `<span class="var-name">comparison</span>`;
+            html += `<span class="var-value">${comparison || '-'}</span>`;
+            html += `</div>`;
+            
+            display.innerHTML = html;
+        }
+
+        function updateCallStack(stack) {
+            const display = document.getElementById('callStackDisplay');
+            
+            if (stack.length === 0) {
+                display.innerHTML = '<div class="stack-frame">Waiting for operation...</div>';
+                return;
+            }
+            
+            let html = '';
+            for (let i = stack.length - 1; i >= 0; i--) {
+                const frame = stack[i];
+                const isActive = i === stack.length - 1;
+                html += `<div class="stack-frame ${isActive ? 'active' : ''}">`;
+                html += `${frame.method}(${frame.node ? frame.node.value : 'null'}, ${frame.value})`;
+                html += `</div>`;
+            }
+            
+            display.innerHTML = html;
+        }
+
+        function updateStatus(message) {
+            document.getElementById('status').textContent = message;
+        }
+
+        function updateStats() {
+            document.getElementById('nodeCount').textContent = bst.size;
+            document.getElementById('maxDepth').textContent = bst.getDepth();
+            document.getElementById('comparisons').textContent = totalComparisons;
+        }
+
+        function clearHighlights() {
+            document.querySelectorAll('.node-circle').forEach(el => {
+                el.classList.remove('node-visiting', 'node-found');
+            });
+            document.querySelectorAll('.edge').forEach(el => {
+                el.classList.remove('edge-path');
+            });
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('executing', 'executed');
+            });
+        }
+
+        function showEmptyMessage() {
+            document.getElementById('emptyMessage').style.display = 'block';
+        }
+
+        function hideEmptyMessage() {
+            document.getElementById('emptyMessage').style.display = 'none';
+        }
+
+        function drawTree() {
+            const svg = document.getElementById('treeSvg');
+            svg.innerHTML = '';
+            
+            if (!bst.root) {
+                showEmptyMessage();
+                updateStats();
+                return;
+            }
+            
+            hideEmptyMessage();
+            bst.calculatePositions();
+            drawEdges(svg, bst.root);
+            drawNodes(svg, bst.root);
+            updateStats();
+        }
+
+        function drawEdges(svg, node) {
+            if (node.left) {
+                createEdge(svg, node, node.left);
+                drawEdges(svg, node.left);
+            }
+            if (node.right) {
+                createEdge(svg, node, node.right);
+                drawEdges(svg, node.right);
+            }
+        }
+
+        function createEdge(svg, parent, child) {
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('class', 'edge');
+            line.setAttribute('x1', parent.x);
+            line.setAttribute('y1', parent.y);
+            line.setAttribute('x2', child.x);
+            line.setAttribute('y2', child.y);
+            line.setAttribute('id', `edge-${parent.value}-${child.value}`);
+            svg.appendChild(line);
+        }
+
+        function drawNodes(svg, node) {
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('class', 'node-circle');
+            circle.setAttribute('cx', node.x);
+            circle.setAttribute('cy', node.y);
+            circle.setAttribute('r', 22);
+            circle.setAttribute('id', `node-${node.value}`);
+
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('class', 'node-text');
+            text.setAttribute('x', node.x);
+            text.setAttribute('y', node.y);
+            text.textContent = node.value;
+
+            svg.appendChild(circle);
+            svg.appendChild(text);
+
+            if (node.left) drawNodes(svg, node.left);
+            if (node.right) drawNodes(svg, node.right);
+        }
+
+        function updatePathSteps(steps) {
+            const container = document.getElementById('pathSteps');
+            container.innerHTML = '';
+            
+            if (steps.length === 0) {
+                container.innerHTML = '<div class="step">No active path</div>';
+                return;
+            }
+
+            steps.forEach((step, index) => {
+                const div = document.createElement('div');
+                div.className = 'step';
+                div.textContent = `${index + 1}. ${step}`;
+                container.appendChild(div);
+            });
+        }
+
+        async function animatePath(value, isInsert = false) {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            clearHighlights();
+            const path = bst.getPath(value);
+            const steps = [];
+            callStack = [];
+
+            // Show appropriate algorithm
+            if (isInsert) {
+                showInsertCode();
+            } else {
+                showSearchCode();
+            }
+
+            // Initial method call
+            highlightCodeLine(1);
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            highlightCodeLine(2);
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            if (path.length === 0 && isInsert) {
+                // Empty tree case
+                callStack.push({ method: 'insertNode', node: null, value: value });
+                updateCallStack(callStack);
+                highlightCodeLine(7);
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                highlightCodeLine(8);
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                bst.insert(value);
+                drawTree();
+                updateStatus(`✨ Inserted ${value} as root node`);
+                callStack = [];
+                updateCallStack(callStack);
+                isAnimating = false;
+                return;
+            }
+
+            if (path.length === 0 && !isInsert) {
+                updateStatus(`❌ Value ${value} not found in empty tree`);
+                isAnimating = false;
+                return;
+            }
+
+            // Animate through the path
+            for (let i = 0; i < path.length; i++) {
+                const pathItem = path[i];
+                const node = pathItem.node;
+                
+                // Update call stack
+                callStack.push({ 
+                    method: isInsert ? 'insertNode' : 'searchNode', 
+                    node: node, 
+                    value: value 
+                });
+                updateCallStack(callStack);
+                
+                // Highlight current node in tree
+                const nodeEl = document.getElementById(`node-${node.value}`);
+                if (nodeEl) {
+                    nodeEl.classList.add('node-visiting');
+                }
+
+                // Highlight path edge
+                if (i > 0) {
+                    const prevNode = path[i-1].node;
+                    const edgeEl = document.getElementById(`edge-${prevNode.value}-${node.value}`);
+                    if (edgeEl) {
+                        edgeEl.classList.add('edge-path');
+                    }
+                }
+
+                // Update variables
+                let comparison = '';
+                if (value < node.value) comparison = `${value} < ${node.value}`;
+                else if (value > node.value) comparison = `${value} > ${node.value}`;
+                else comparison = `${value} == ${node.value}`;
+                
+                updateVariables(node, value, comparison);
+
+                // Highlight code lines based on comparison
+                if (isInsert) {
+                    highlightCodeLine(7); // Check if null
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    
+                    if (pathItem.found) {
+                        highlightCodeLine(12); // Duplicate check
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        highlightCodeLine(13); // Return node
+                    } else {
+                        highlightCodeLine(17); // Comparison
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        if (value < node.value) {
+                            highlightCodeLine(18); // Go left
+                        } else {
+                            highlightCodeLine(20); // Go right
+                        }
+                    }
+                } else {
+                    highlightCodeLine(7); // Check if null
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    
+                    if (pathItem.found) {
+                        highlightCodeLine(12); // Found check
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        highlightCodeLine(13); // Return true
+                    } else {
+                        highlightCodeLine(17); // Comparison
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        if (value < node.value) {
+                            highlightCodeLine(18); // Go left
+                        } else {
+                            highlightCodeLine(20); // Go right
+                        }
+                    }
+                }
+
+                steps.push(pathItem.decision);
+                updatePathSteps(steps);
+                
+                // Highlight current step
+                const stepElements = document.querySelectorAll('.step');
+                stepElements.forEach((el, idx) => {
+                    el.classList.toggle('active', idx === i);
+                });
+
+                totalComparisons++;
+                updateStats();
+                updateStatus(`Step ${i + 1}: ${pathItem.decision}`);
+                
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                // Clean up
+                if (nodeEl) {
+                    nodeEl.classList.remove('node-visiting');
+                }
+
+                // If found
+                if (pathItem.found) {
+                    if (nodeEl) {
+                        nodeEl.classList.add('node-found');
+                    }
+                    updateStatus(`🎯 Found ${value}! Used ${totalComparisons} comparisons.`);
+                    callStack.pop();
+                    break;
+                }
+            }
+
+            // Handle insertion
+            if (isInsert && !bst.search(value)) {
+                // Show null check and new node creation
+                highlightCodeLine(7);
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                highlightCodeLine(8);
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                bst.insert(value);
+                drawTree();
+                
+                // Re-highlight the path after redrawing
+                const newPath = bst.getPath(value);
+                for (let i = 0; i < newPath.length - 1; i++) {
+                    const current = newPath[i].node;
+                    const next = newPath[i + 1].node;
+                    const edgeEl = document.getElementById(`edge-${current.value}-${next.value}`);
+                    if (edgeEl) {
+                        edgeEl.classList.add('edge-path');
+                    }
+                }
+                
+                setTimeout(() => {
+                    const newNode = document.getElementById(`node-${value}`);
+                    if (newNode) {
+                        newNode.classList.add('node-found');
+                    }
+                }, 100);
+
+                steps.push(`✨ Inserted ${value} at empty position`);
+                updatePathSteps(steps);
+                updateStatus(`✨ Successfully inserted ${value}! Used ${totalComparisons} comparisons.`);
+            }
+
+            // Clear call stack
+            callStack = [];
+            updateCallStack(callStack);
+
+            // Clear step highlights
+            setTimeout(() => {
+                document.querySelectorAll('.step').forEach(el => {
+                    el.classList.remove('active');
+                });
+                clearHighlights();
+                isAnimating = false;
+            }, 2000);
+        }
+
+        async function insertValue() {
+            const input = document.getElementById('insertInput');
+            const value = parseInt(input.value);
+            
+            if (isNaN(value) || value < 1 || value > 99) {
+                updateStatus('⚠️ Please enter a number between 1-99');
+                return;
+            }
+
+            if (bst.search(value)) {
+                updateStatus(`⚠️ Value ${value} already exists in tree`);
+                return;
+            }
+
+            input.value = '';
+            await animatePath(value, true);
+        }
+
+        async function searchValue() {
+            const input = document.getElementById('searchInput');
+            const value = parseInt(input.value);
+            
+            if (isNaN(value) || value < 1 || value > 99) {
+                updateStatus('⚠️ Please enter a number between 1-99');
+                return;
+            }
+
+            if (bst.size === 0) {
+                updateStatus('⚠️ Tree is empty! Build a tree first.');
+                return;
+            }
+
+            input.value = '';
+            await animatePath(value, false);
+        }
+
+        function buildSampleTree() {
+            bst = new BST();
+            totalComparisons = 0;
+            const values = [50, 30, 70, 20, 40, 60, 80, 10, 25, 35, 45];
+            
+            values.forEach(value => bst.insert(value));
+            drawTree();
+            updateStatus('🌲 Sample tree built! Try searching or inserting values.');
+            updatePathSteps([]);
+            updateVariables(null, undefined, '');
+            updateCallStack([]);
+        }
+
+        function clearTree() {
+            bst = new BST();
+            totalComparisons = 0;
+            drawTree();
+            updateStatus('🔄 Tree cleared! Ready for a fresh start.');
+            updatePathSteps([]);
+            updateVariables(null, undefined, '');
+            updateCallStack([]);
+            clearHighlights();
+        }
+
+        // Event listeners for Enter key
+        document.getElementById('insertInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') insertValue();
+        });
+
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchValue();
+        });
+
+        // Initialize
+        initializeCodeDisplay();
+        drawTree();
+    </script>
+</body>
+</html>
