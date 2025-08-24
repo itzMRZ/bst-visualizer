@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # BST Visualizer with Java Code Execution
 
 An interactive Binary Search Tree (BST) visualization tool that shows step-by-step Java code execution alongside tree operations.
@@ -82,3 +83,7 @@ This project is open source and available for educational purposes.
 ---
 
 Made with ❤️ for learning data structures
+=======
+# bst-visualizer
+Vibe coded BST Visualizer
+>>>>>>> e09ef4d917f77bd9ed12f4c89fdd983060700bb6
